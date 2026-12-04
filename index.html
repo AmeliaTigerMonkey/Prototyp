@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+
+  <!-- Anpassar sidans bredd till enheten, till exempel en mobil. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skicka in ett ärende | MSTDT</title>
+
+  <style>
+    :root {
+      --navy: #0c2054;
+      --ink: #080e26;
+      --body: #20232d;
+      --teal: #07777b;
+      --background: #f4f3f2;
+      --paper: #ffffff;
+      --border: #626772;
+      --success: #17613e;
+      --success-background: #edf7ef;
+      --warning: #8b5800;
+      --warning-background: #fff5db;
+      --form-max-width: 1180px;
+      --page-gutter: clamp(20px, 4.55vw, 70px);
+    }
+
+    /* Gör att kantlinjer och inre marginaler räknas in i elementens bredd. */
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Grundinställningar för hela sidan. */
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--body);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 18px;
+      line-height: 1.45;
+    }
+
+    /* Sidhuvudet visar MSTDT:s namn på marinblå bakgrund. */
+    header {
+      padding: 8px var(--page-gutter) 12px;
+      background: var(--navy);
+      color: var(--paper);
+    }
+
+    .wordmark {
+      font-size: clamp(32px, 3.4vw, 52px);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    /* Centrerar innehållet och lämnar marginal på båda sidor.
+       Maxbredden gör att formuläret inte blir för brett på stora skärmar. */
+    main {
+      width: min(var(--form-max-width), calc(100% - 2 * var(--page-gutter)));
+      margin-inline: auto;
+      padding-block: clamp(32px, 4vw, 62px) 42px;
+    }
+
+    /* Den turkosa linjen ovanför rubriken. */
+    .accent {
+      width: clamp(90px, 9.4vw, 144px);
+      height: 9px;
+      margin-bottom: 22px;
+      background: var(--teal);
+    }
+
+    h1, h2, label {
+      color: var(--ink);
+    }
+
+    /* clamp() låter storleken följa skärmen mellan ett min- och maxvärde. */
+    h1 {
+      margin: 0;
+      font-size: clamp(36px, 4.6vw, 70px);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .intro {
+      margin: 8px 0 clamp(28px, 3vw, 44px);
+      font-size: clamp(19px, 2.1vw, 32px);
+    }
+
+    .demo-notice {
+      margin: 0 0 28px;
+      padding: 14px 18px;
+      border-left: 5px solid var(--teal);
+      background: var(--paper);
+    }
+
+    /* Lägger mellanrum mellan fälten i formuläret. */
+    .field + .field {
+      margin-top: clamp(24px, 2.7vw, 40px);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 12px;
+      font-size: clamp(20px, 2vw, 30px);
+      font-weight: 750;
+    }
+
+    /* Textrutan fyller formulärets bredd och kan dras större på höjden. */
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: clamp(140px, 12vw, 184px);
+      padding: 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      resize: vertical;
+    }
+
+    /* Hjälptexten om vilken åtgärd användaren ska göra. */
+    .hint {
+      margin: -8px 0 16px;
+      font-size: clamp(17px, 1.6vw, 24px);
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    /* Vi använder webbläsarens filväljare och anpassar knappens utseende. */
+    .file-input {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      font-size: clamp(16px, 1.5vw, 23px);
+      color: var(--ink);
+    }
+
+    .file-input::file-selector-button {
+      margin-right: 12px;
+      padding: 12px 22px;
+      border: 2px solid var(--teal);
+      border-radius: 10px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    /* Huvudknapparna delar samma stil i formuläret och på beskedsskärmen. */
+    button.primary {
+      margin-top: clamp(24px, 3vw, 46px);
+      padding: 15px 32px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--navy);
+      color: var(--paper);
+      font-size: clamp(19px, 2vw, 30px);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button.primary:hover {
+      background: var(--ink);
+    }
+
+    /* Tonar ned knappen medan prototypen väntar på det simulerade svaret. */
+    button.primary:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    /* Gör det tydligt vilket element som är valt när man använder Tab. */
+    :focus-visible {
+      outline: 3px solid var(--teal);
+      outline-offset: 4px;
+    }
+
+    /* Samma beskedsruta används för bekräftelse och timeout.
+       JavaScript lägger till klassen warning när timeout ska visas. */
+    .notice {
+      margin-top: 24px;
+      padding: 20px;
+      border-left: 5px solid var(--success);
+      background: var(--success-background);
+    }
+
+    .notice.warning {
+      border-color: var(--warning);
+      background: var(--warning-background);
+    }
+
+    .notice h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .notice p {
+      margin: 0;
+    }
+
+    .waiting {
+      margin-bottom: 0;
+    }
+
+    /* Gör formuläret kompaktare i låga datorfönster så att mer av
+       sidan ryms vid vanlig webbläsarzoom. */
+    @media (max-height: 850px) and (min-width: 700px) {
+      .wordmark {
+        font-size: 36px;
+      }
+
+      main {
+        padding-block: 28px 24px;
+      }
+
+      .accent {
+        height: 7px;
+        margin-bottom: 14px;
+      }
+
+      h1 {
+        font-size: clamp(36px, 4vw, 52px);
+      }
+
+      .intro {
+        margin-bottom: 24px;
+        font-size: 22px;
+      }
+
+      label {
+        margin-bottom: 8px;
+        font-size: 22px;
+      }
+
+      textarea {
+        height: 110px;
+        min-height: 110px;
+      }
+
+      .field + .field {
+        margin-top: 20px;
+      }
+
+      .hint {
+        margin: 0 0 10px;
+        font-size: 17px;
+      }
+
+      button.primary {
+        margin-top: 20px;
+        padding: 12px 24px;
+        font-size: 21px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wordmark">MSTDT</div>
+  </header>
+
+  <main>
+    <!-- Linjen är dekorativ, så skärmläsare kan hoppa över den. -->
+    <div class="accent" aria-hidden="true"></div>
+    <h1>Skicka in ett ärende</h1>
+    <p class="intro">Beskriv ditt ärende och bifoga en handling.</p>
+    <p class="demo-notice">
+      Demo: uppgifterna och bilagan skickas inte eller sparas.
+    </p>
+
+    <form id="case-form">
+      <div class="field">
+        <!-- for och id kopplar etiketten till rätt fält.
+             required betyder att fältet måste fyllas i före inskick. -->
+        <label for="description">Beskriv ditt ärende</label>
+        <textarea id="description" rows="4" required></textarea>
+      </div>
+
+      <div class="field">
+        <label for="attachment">Bilaga</label>
+        <p class="hint" id="attachment-hint">Bifoga en fil.</p>
+
+        <!-- Filväljaren tar en fil. aria-describedby kopplar hjälptexten
+             till fältet så att skärmläsare kan läsa upp den. -->
+        <input
+          class="file-input"
+          id="attachment"
+          type="file"
+          aria-describedby="attachment-hint"
+          required
+        >
+      </div>
+
+      <button class="primary" id="submit-button" type="submit">
+        Skicka in ärendet
+      </button>
+
+      <!-- role="status" gör att skärmläsare kan meddela att sidan väntar. -->
+      <p class="waiting" id="waiting" role="status"></p>
+    </form>
+
+    <!-- Beskedsrutan är dold tills testpersonen har skickat in formuläret.
+         tabindex="-1" gör att JavaScript kan flytta fokus till rubriken. -->
+    <section class="notice" id="result" aria-labelledby="result-title" hidden>
+      <h2 id="result-title" tabindex="-1"></h2>
+      <p id="result-message"></p>
+      <button class="primary" id="restart-button" type="button">
+        Börja om
+      </button>
+    </section>
+  </main>
+
+  <script>
+    // Hämta de delar av sidan som JavaScript behöver läsa eller uppdatera.
+    const form = document.querySelector("#case-form");
+    const description = document.querySelector("#description");
+    const submitButton = document.querySelector("#submit-button");
+    const waiting = document.querySelector("#waiting");
+    const result = document.querySelector("#result");
+    const resultTitle = document.querySelector("#result-title");
+    const resultMessage = document.querySelector("#result-message");
+    const restartButton = document.querySelector("#restart-button");
+
+    // Testledaren väljer timeout genom att lägga till ?scenario=timeout
+    // i adressen. Den vanliga adressen visar bekräftelsen efter inskick.
+    const params = new URLSearchParams(window.location.search);
+    const simulateTimeout = params.get("scenario") === "timeout";
+
+    // Ta bort vårt eget felmeddelande när testpersonen ändrar texten.
+    description.addEventListener("input", () => {
+      description.setCustomValidity("");
+    });
+
+    form.addEventListener("submit", (event) => {
+      // Avbryt webbläsarens vanliga inskick. Hela testet simuleras på
+      // sidan, så varken beskrivningen eller bilagan skickas till servern.
+      event.preventDefault();
+
+      // required fångar tomma fält. trim() fångar även beskrivningar
+      // som bara innehåller mellanslag eller radbrytningar.
+      if (!description.value.trim()) {
+        description.setCustomValidity("Beskriv ditt ärende innan du skickar in.");
+        description.reportValidity();
+        return;
+      }
+
+      // Förhindra dubbelklick och visa vad som händer under väntetiden.
+      submitButton.disabled = true;
+      waiting.textContent = "Visar demosvar …";
+
+      // Simulera väntan på svar från ärendeplattformen.
+      window.setTimeout(() => {
+        if (simulateTimeout) {
+          resultTitle.textContent = "Demot kunde inte visa ett svar i tid";
+          resultMessage.textContent =
+            "Det här är en demo. Beskrivningen och bilagan skickas inte eller sparas.";
+        } else {
+          resultTitle.textContent = "Demoinlämningen är klar";
+          resultMessage.textContent =
+            "Det här är en demo. Inga uppgifter eller bilagor har skickats eller sparats.";
+        }
+
+        // Visa rätt färg, dölj formuläret och flytta fokus till beskedet.
+        result.classList.toggle("warning", simulateTimeout);
+        waiting.textContent = "";
+        form.hidden = true;
+        result.hidden = false;
+        resultTitle.focus();
+      }, simulateTimeout ? 1500 : 500);
+    });
+
+    restartButton.addEventListener("click", () => {
+      // Töm text och bilaga så att nästa test börjar med ett tomt formulär.
+      form.reset();
+      submitButton.disabled = false;
+      result.hidden = true;
+      form.hidden = false;
+      description.focus();
+    });
+  </script>
+</body>
+</html>
