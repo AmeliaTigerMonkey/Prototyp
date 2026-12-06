@@ -119,7 +119,7 @@
     }
 
     /* Hjälptexten om vilken åtgärd användaren ska göra. */
-    .hint {
+    .field-error { margin: 8px 0 0; color: var(--warning); } .hint {
       margin: -8px 0 16px;
       font-size: clamp(17px, 1.6vw, 24px);
     }
@@ -244,7 +244,7 @@
         margin-top: 20px;
       }
 
-      .hint {
+      .field-error { margin: 8px 0 0; color: var(--warning); } .hint {
         margin: 0 0 10px;
         font-size: 17px;
       }
@@ -281,7 +281,7 @@
 
       <div class="field">
         <label for="attachment">Bilaga</label>
-        <p class="hint" id="attachment-hint">Valfritt: bifoga en fil.</p>
+        <p class="hint" id="attachment-hint">Valfritt: bifoga en fil. Maximal filstorlek är 30 MB.</p><p class="field-error" id="attachment-error" role="alert" hidden></p>
 
         <!-- Filväljaren tar en fil. aria-describedby kopplar hjälptexten
              till fältet så att skärmläsare kan läsa upp den. -->
@@ -289,7 +289,7 @@
           class="file-input"
           id="attachment"
           type="file"
-          aria-describedby="attachment-hint"
+          aria-describedby="attachment-hint attachment-error"
           
         >
       </div>
@@ -316,7 +316,7 @@
   <script>
     // Hämta de delar av sidan som JavaScript behöver läsa eller uppdatera.
     const form = document.querySelector("#case-form");
-    const description = document.querySelector("#description");
+    const description = document.querySelector("#description");    const attachment = document.querySelector("#attachment");    const attachmentError = document.querySelector("#attachment-error");    const maxAttachmentSize = 30 * 1024 * 1024;
     const submitButton = document.querySelector("#submit-button");
     const waiting = document.querySelector("#waiting");
     const result = document.querySelector("#result");
@@ -330,7 +330,7 @@
     const simulateTimeout = params.get("scenario") === "timeout";
 
     // Ta bort vårt eget felmeddelande när testpersonen ändrar texten.
-    description.addEventListener("input", () => {
+    attachment.addEventListener("change", () => { const file = attachment.files[0]; attachmentError.hidden = true; attachmentError.textContent = ""; if (file && file.size > maxAttachmentSize) { attachment.value = ""; attachmentError.textContent = "Filen är för stor. Välj en fil som är högst 30 MB."; attachmentError.hidden = false; } }); description.addEventListener("input", () => {
       description.setCustomValidity("");
     });
 
