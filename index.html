@@ -268,7 +268,7 @@
     <h1>Skicka in ett ärende</h1>
     <p class="intro">Beskriv ditt ärende och bifoga en handling.</p>
     <p class="demo-notice">
-      Demo: uppgifterna och bilagan skickas inte eller sparas.
+      Prototyp: uppgifterna och bilagan skickas inte eller sparas.
     </p>
 
     <form id="case-form">
@@ -349,18 +349,18 @@
 
       // Förhindra dubbelklick och visa vad som händer under väntetiden.
       submitButton.disabled = true;
-      waiting.textContent = "Visar demosvar …";
+      waiting.textContent = "Registrerar ärendet …";
 
       // Simulera väntan på svar från ärendeplattformen.
       window.setTimeout(() => {
         if (simulateTimeout) {
-          resultTitle.textContent = "Demot kunde inte visa ett svar i tid";
+          resultTitle.textContent = "Det gick inte att registrera ärendet";
           resultMessage.textContent =
-            "Det här är en demo. Beskrivningen och bilagan skickas inte eller sparas.";
+            "Försök igen om en stund.";
         } else {
-          resultTitle.textContent = "Demoinlämningen är klar";
+          resultTitle.textContent = "Vi har tagit emot ditt ärende";
           resultMessage.textContent =
-            "Det här är en demo. Inga uppgifter eller bilagor har skickats eller sparats.";
+            "Tack för att du skickade in ditt ärende.";
         }
 
         // Visa rätt färg, dölj formuläret och flytta fokus till beskedet.
