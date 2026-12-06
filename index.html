@@ -347,7 +347,7 @@
         return;
       }
 
-      if (attachmentTooLarge) { attachmentError.textContent = "Filen är för stor. Välj en fil som är högst 30 MB."; attachmentError.hidden = false; attachment.focus(); return; } // Förhindra dubbelklick och visa vad som händer under väntetiden.
+      if (attachmentTooLarge) { attachmentError.textContent = "Ärendet skickas inte in: filen är större än maxgränsen på 30 MB. Välj en mindre fil eller skicka utan bilaga."; attachmentError.hidden = false; attachment.focus(); return; } // Förhindra dubbelklick och visa vad som händer under väntetiden.
       submitButton.disabled = true;
       waiting.textContent = "Registrerar ärendet …";
 
