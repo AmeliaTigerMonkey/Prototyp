@@ -374,7 +374,7 @@
 
     restartButton.addEventListener("click", () => {
       // Töm text och bilaga så att nästa test börjar med ett tomt formulär.
-      form.reset();
+      form.reset(); attachmentError.hidden = true; attachmentError.textContent = "";
       submitButton.disabled = false;
       result.hidden = true;
       form.hidden = false;
