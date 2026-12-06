@@ -316,7 +316,7 @@
   <script>
     // Hämta de delar av sidan som JavaScript behöver läsa eller uppdatera.
     const form = document.querySelector("#case-form");
-    const description = document.querySelector("#description");    const attachment = document.querySelector("#attachment");    const attachmentError = document.querySelector("#attachment-error");    const maxAttachmentSize = 30 * 1024 * 1024;
+    const description = document.querySelector("#description");    const attachment = document.querySelector("#attachment");    const attachmentError = document.querySelector("#attachment-error");    const maxAttachmentSize = 30 * 1024 * 1024; let attachmentTooLarge = false;
     const submitButton = document.querySelector("#submit-button");
     const waiting = document.querySelector("#waiting");
     const result = document.querySelector("#result");
@@ -330,7 +330,7 @@
     const simulateTimeout = params.get("scenario") === "timeout";
 
     // Ta bort vårt eget felmeddelande när testpersonen ändrar texten.
-    attachment.addEventListener("change", () => { const file = attachment.files[0]; attachmentError.hidden = true; attachmentError.textContent = ""; if (file && file.size > maxAttachmentSize) { attachment.value = ""; attachmentError.textContent = "Filen är för stor. Välj en fil som är högst 30 MB."; attachmentError.hidden = false; } }); description.addEventListener("input", () => {
+    attachment.addEventListener("change", () => { const file = attachment.files[0]; attachmentError.hidden = true; attachmentError.textContent = ""; attachmentTooLarge = false; if (file && file.size > maxAttachmentSize) { attachmentTooLarge = true; attachment.value = ""; attachmentError.textContent = "Filen är för stor. Välj en fil som är högst 30 MB."; attachmentError.hidden = false; } }); description.addEventListener("input", () => {
       description.setCustomValidity("");
     });
 
@@ -347,7 +347,7 @@
         return;
       }
 
-      // Förhindra dubbelklick och visa vad som händer under väntetiden.
+      if (attachmentTooLarge) { attachmentError.textContent = "Filen är för stor. Välj en fil som är högst 30 MB."; attachmentError.hidden = false; attachment.focus(); return; } // Förhindra dubbelklick och visa vad som händer under väntetiden.
       submitButton.disabled = true;
       waiting.textContent = "Registrerar ärendet …";
 
@@ -374,7 +374,7 @@
 
     restartButton.addEventListener("click", () => {
       // Töm text och bilaga så att nästa test börjar med ett tomt formulär.
-      form.reset(); attachmentError.hidden = true; attachmentError.textContent = "";
+      form.reset(); attachmentTooLarge = false; attachmentError.hidden = true; attachmentError.textContent = "";
       submitButton.disabled = false;
       result.hidden = true;
       form.hidden = false;
