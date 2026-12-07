@@ -192,7 +192,7 @@
       background: var(--warning-background);
     }
 
-    .notice h2 {
+    .notice h3 { margin: 16px 0 4px; font-size: 20px; } .notice .preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; } .notice h3 { margin: 16px 0 4px; font-size: 20px; } .notice .preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; } .notice h2 {
       margin: 0 0 8px;
       font-size: 24px;
     }
@@ -306,7 +306,7 @@
          tabindex="-1" gör att JavaScript kan flytta fokus till rubriken. -->
     <section class="notice" id="result" aria-labelledby="result-title" hidden>
       <h2 id="result-title" tabindex="-1"></h2>
-      <p id="result-message"></p>
+      <p id="result-message"></p><div id="result-details" hidden><h3>Beskrivning</h3><p class="preserve-lines" id="result-description"></p><div id="result-attachment-section" hidden><h3>Bilaga</h3><p id="result-attachment-name"></p></div><h3>Vad händer nu?</h3><p>En handläggare går igenom ditt ärende. Handläggningstiden kan variera.</p></div>
       <button class="primary" id="restart-button" type="button">
         Lämna in ett nytt ärende
       </button>
@@ -321,7 +321,7 @@
     const waiting = document.querySelector("#waiting");
     const result = document.querySelector("#result");
     const resultTitle = document.querySelector("#result-title");
-    const resultMessage = document.querySelector("#result-message");
+    const resultMessage = document.querySelector("#result-message"); const resultDetails = document.querySelector("#result-details"); const resultDescription = document.querySelector("#result-description"); const resultAttachmentSection = document.querySelector("#result-attachment-section"); const resultAttachmentName = document.querySelector("#result-attachment-name");
     const restartButton = document.querySelector("#restart-button");
 
     // Testledaren väljer timeout genom att lägga till ?scenario=timeout
@@ -360,7 +360,7 @@
         } else {
           resultTitle.textContent = "Vi har tagit emot ditt ärende";
           resultMessage.textContent =
-            "Tack för att du skickade in ditt ärende.";
+            "Ditt ärende har registrerats."; resultDetails.hidden = false; resultDescription.textContent = description.value; const file = attachment.files[0]; resultAttachmentSection.hidden = !file; if (file) resultAttachmentName.textContent = file.name;
         }
 
         // Visa rätt färg, dölj formuläret och flytta fokus till beskedet.
@@ -374,7 +374,7 @@
 
     restartButton.addEventListener("click", () => {
       // Töm text och bilaga så att nästa test börjar med ett tomt formulär.
-      form.reset(); attachmentTooLarge = false; attachmentError.hidden = true; attachmentError.textContent = "";
+      form.reset(); resultDetails.hidden = true; resultDescription.textContent = ""; resultAttachmentSection.hidden = true; resultAttachmentName.textContent = ""; attachmentTooLarge = false; attachmentError.hidden = true; attachmentError.textContent = "";
       submitButton.disabled = false;
       result.hidden = true;
       form.hidden = false;
