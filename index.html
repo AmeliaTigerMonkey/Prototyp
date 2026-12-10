@@ -306,7 +306,7 @@
          tabindex="-1" gör att JavaScript kan flytta fokus till rubriken. -->
     <section class="notice" id="result" aria-labelledby="result-title" hidden>
       <h2 id="result-title" tabindex="-1"></h2>
-      <p id="result-message"></p><div id="result-details" hidden><h3>E-post</h3><p id="result-email"></p><h3>Beskrivning</h3><p class="preserve-lines" id="result-description"></p><div id="result-attachment-section" hidden><h3>Bilagor</h3><p id="result-attachment-name"></p></div><h3>Vad händer nu?</h3><p>En handläggare går igenom ditt ärende. Handläggningstiden är normalt cirka 72 timmar.</p></div>
+      <p id="result-message"></p><div id="result-details" hidden><h3>Ärendenummer</h3><p id="result-case-number"></p><h3>E-post</h3><p id="result-email"></p><h3>Beskrivning</h3><p class="preserve-lines" id="result-description"></p><div id="result-attachment-section" hidden><h3>Bilagor</h3><p id="result-attachment-name"></p></div><h3>Vad händer nu?</h3><p>En handläggare går igenom ditt ärende. Handläggningstiden är normalt cirka 72 timmar.</p></div>
       <button class="primary" id="restart-button" type="button">
         Lämna in ett nytt ärende
       </button>
@@ -360,7 +360,7 @@
         } else {
           resultTitle.textContent = "Vi har tagit emot ditt ärende";
           resultMessage.textContent =
-            "Ditt ärende har registrerats. Du får svar på " + document.querySelector("#email").value + "."; resultDetails.hidden = false; document.querySelector("#result-email").textContent = document.querySelector("#email").value; resultDescription.textContent = description.value; const files = Array.from(attachment.files); resultAttachmentSection.hidden = !files.length; if (files.length) resultAttachmentName.textContent = files.map(file => file.name).join(", ");
+            "Ditt ärende har registrerats. Du får svar på " + document.querySelector("#email").value + "."; resultDetails.hidden = false; document.querySelector("#result-case-number").textContent = "MSTDT-" + Math.floor(100000 + Math.random() * 900000); document.querySelector("#result-email").textContent = document.querySelector("#email").value; resultDescription.textContent = description.value; const files = Array.from(attachment.files); resultAttachmentSection.hidden = !files.length; if (files.length) resultAttachmentName.textContent = files.map(file => file.name).join(", ");
         }
 
         // Visa rätt färg, dölj formuläret och flytta fokus till beskedet.
