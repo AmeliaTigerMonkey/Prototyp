@@ -118,7 +118,7 @@
       resize: vertical;
     }
 
-    /* Hjälptexten om vilken åtgärd användaren ska göra. */
+    /* Hjälptexten om vilken åtgärd användaren ska göra. */ .text-input { display: block; width: 100%; min-height: 46px; padding: 10px 12px; border: 2px solid var(--border); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; } .required-mark { color: var(--teal); font-weight: 800; } .required-legend { margin: 0 0 16px; font-size: 16px; }
     .field-error { margin: 8px 0 0; color: var(--warning); } .hint {
       margin: -8px 0 16px;
       font-size: clamp(17px, 1.6vw, 24px);
@@ -205,7 +205,7 @@
       margin-bottom: 0;
     }
 
-    /* Gör formuläret kompaktare i låga datorfönster så att mer av
+    /* Supportkontakt visas längst ned på sidan i både bekräftelse- och timeoutläget. */ .support { padding: 18px var(--page-gutter); background: var(--navy); color: var(--paper); text-align: center; } .support a { color: var(--paper); } /* Gör formuläret kompaktare i låga datorfönster så att mer av
        sidan ryms vid vanlig webbläsarzoom. */
     @media (max-height: 850px) and (min-width: 700px) {
       .wordmark {
@@ -275,7 +275,7 @@
       <div class="field">
         <!-- for och id kopplar etiketten till rätt fält.
              required betyder att fältet måste fyllas i före inskick. -->
-        <label for="description">Beskriv ditt ärende</label>
+        <p class="required-legend"><span class="required-mark" aria-hidden="true">*</span> Obligatoriskt fält</p><div class="field"><label for="name">Namn <span class="required-mark" aria-hidden="true">*</span></label><input class="text-input" id="name" name="name" type="text" autocomplete="name" required></div><div class="field"><label for="email">E-post <span class="required-mark" aria-hidden="true">*</span></label><input class="text-input" id="email" name="email" type="email" autocomplete="email" required></div><div class="field"><label for="phone">Telefonnummer</label><input class="text-input" id="phone" name="phone" type="tel" autocomplete="tel"></div><label for="description">Beskriv ditt ärende <span class="required-mark" aria-hidden="true">*</span></label>
         <p class="hint" id="description-hint">Beskriv vad ärendet gäller och vad du vill ha hjälp med. Ta bara med uppgifter som behövs för ärendet.</p><!-- Placeholdern är bara ett exempel och skickas inte som ifylld text. --><textarea id="description" rows="4" required aria-describedby="description-hint" placeholder="Mitt ärende gäller …&#10;Det jag vill berätta är …&#10;Jag vill gärna få hjälp med …"></textarea>
       </div>
 
@@ -306,17 +306,17 @@
          tabindex="-1" gör att JavaScript kan flytta fokus till rubriken. -->
     <section class="notice" id="result" aria-labelledby="result-title" hidden>
       <h2 id="result-title" tabindex="-1"></h2>
-      <p id="result-message"></p><div id="result-details" hidden><h3>Beskrivning</h3><p class="preserve-lines" id="result-description"></p><div id="result-attachment-section" hidden><h3>Bilaga</h3><p id="result-attachment-name"></p></div><h3>Vad händer nu?</h3><p>En handläggare går igenom ditt ärende. Handläggningstiden kan variera.</p></div>
+      <p id="result-message"></p><div id="result-details" hidden><h3>Beskrivning</h3><p class="preserve-lines" id="result-description"></p><div id="result-attachment-section" hidden><h3>Bilaga</h3><p id="result-attachment-name"></p></div><h3>Vad händer nu?</h3><p>En handläggare går igenom ditt ärende. Handläggningstiden är normalt cirka 72 timmar.</p></div>
       <button class="primary" id="restart-button" type="button">
         Lämna in ett nytt ärende
       </button>
     </section>
-  </main>
+  </main><footer class="support">Support: <a href="mailto:support@gmail.com">support@gmail.com</a></footer>
 
   <script>
     // Hämta de delar av sidan som JavaScript behöver läsa eller uppdatera.
     const form = document.querySelector("#case-form");
-    const description = document.querySelector("#description");    const attachment = document.querySelector("#attachment");    const attachmentError = document.querySelector("#attachment-error");    const maxAttachmentSize = 30 * 1024 * 1024; let attachmentTooLarge = false;
+    const nameInput = document.querySelector("#name"); const description = document.querySelector("#description");    const attachment = document.querySelector("#attachment");    const attachmentError = document.querySelector("#attachment-error");    const maxAttachmentSize = 30 * 1024 * 1024; let attachmentTooLarge = false;
     const submitButton = document.querySelector("#submit-button");
     const waiting = document.querySelector("#waiting");
     const result = document.querySelector("#result");
@@ -330,7 +330,7 @@
     const simulateTimeout = params.get("scenario") === "timeout";
 
     // Ta bort vårt eget felmeddelande när testpersonen ändrar texten.
-    attachment.addEventListener("change", () => { const file = attachment.files[0]; attachmentError.hidden = true; attachmentError.textContent = ""; attachmentTooLarge = false; if (file && file.size > maxAttachmentSize) { attachmentTooLarge = true; attachment.value = ""; attachmentError.textContent = "Filen är för stor. Välj en fil som är högst 30 MB."; attachmentError.hidden = false; } }); description.addEventListener("input", () => {
+    attachment.addEventListener("change", () => { const file = attachment.files[0]; attachmentError.hidden = true; attachmentError.textContent = ""; attachmentTooLarge = false; if (file && file.size > maxAttachmentSize) { attachmentTooLarge = true; attachment.value = ""; attachmentError.textContent = "Filen är för stor. Välj en fil som är högst 30 MB."; attachmentError.hidden = false; } }); nameInput.addEventListener("input", () => { nameInput.setCustomValidity(""); }); description.addEventListener("input", () => {
       description.setCustomValidity("");
     });
 
@@ -341,7 +341,7 @@
 
       // required fångar tomma fält. trim() fångar även beskrivningar
       // som bara innehåller mellanslag eller radbrytningar.
-      if (!description.value.trim()) {
+      if (!nameInput.value.trim()) { nameInput.setCustomValidity("Ange ditt namn."); nameInput.reportValidity(); return; } nameInput.setCustomValidity(""); if (!description.value.trim()) {
         description.setCustomValidity("Beskriv ditt ärende innan du skickar in.");
         description.reportValidity();
         return;
@@ -356,7 +356,7 @@
         if (simulateTimeout) {
           resultTitle.textContent = "Det gick inte att registrera ärendet";
           resultMessage.textContent =
-            "Försök igen om en stund.";
+            "Det gick inte att registrera ditt ärende. Försök igen om en stund eller kontakta support på support@gmail.com.";
         } else {
           resultTitle.textContent = "Vi har tagit emot ditt ärende";
           resultMessage.textContent =
