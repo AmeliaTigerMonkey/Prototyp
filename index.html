@@ -129,7 +129,7 @@
     }
 
     /* Vi använder webbläsarens filväljare och anpassar knappens utseende. */
-    .file-input {
+    .attachment-list { margin: 12px 0 0; padding-left: 24px; } .attachment-item { display: flex; align-items: center; gap: 10px; margin: 6px 0; } .attachment-remove { padding: 2px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--paper); color: var(--ink); cursor: pointer; font-weight: 800; } .file-input {
       display: block;
       width: 100%;
       max-width: 100%;
@@ -281,13 +281,13 @@
 
       <div class="field">
         <label for="attachment">Bilaga</label>
-        <p class="hint" id="attachment-hint">Valfritt. Maximal filstorlek är 30 MB. Bifoga en fil som hör till ärendet. Kontrollera filnamnet innan du skickar in.</p><p class="field-error" id="attachment-error" role="alert" hidden></p>
+        <p class="hint" id="attachment-hint">Valfritt. Du kan bifoga upp till 3 filer, högst 30 MB per fil. Bifoga filer som hör till ärendet. Kontrollera filnamnen innan du skickar in.</p><p class="field-error" id="attachment-error" role="alert" hidden></p>
 
         <!-- Filväljaren tar en fil. aria-describedby kopplar hjälptexten
              till fältet så att skärmläsare kan läsa upp den. -->
         <input
           class="file-input"
-          id="attachment"
+          id="attachment" multiple
           type="file"
           aria-describedby="attachment-hint attachment-error"
           
@@ -306,7 +306,7 @@
          tabindex="-1" gör att JavaScript kan flytta fokus till rubriken. -->
     <section class="notice" id="result" aria-labelledby="result-title" hidden>
       <h2 id="result-title" tabindex="-1"></h2>
-      <p id="result-message"></p><div id="result-details" hidden><h3>Beskrivning</h3><p class="preserve-lines" id="result-description"></p><div id="result-attachment-section" hidden><h3>Bilaga</h3><p id="result-attachment-name"></p></div><h3>Vad händer nu?</h3><p>En handläggare går igenom ditt ärende. Handläggningstiden är normalt cirka 72 timmar.</p></div>
+      <p id="result-message"></p><div id="result-details" hidden><h3>E-post</h3><p id="result-email"></p><h3>Beskrivning</h3><p class="preserve-lines" id="result-description"></p><div id="result-attachment-section" hidden><h3>Bilagor</h3><p id="result-attachment-name"></p></div><h3>Vad händer nu?</h3><p>En handläggare går igenom ditt ärende. Handläggningstiden är normalt cirka 72 timmar.</p></div>
       <button class="primary" id="restart-button" type="button">
         Lämna in ett nytt ärende
       </button>
@@ -316,7 +316,7 @@
   <script>
     // Hämta de delar av sidan som JavaScript behöver läsa eller uppdatera.
     const form = document.querySelector("#case-form");
-    const nameInput = document.querySelector("#name"); const description = document.querySelector("#description");    const attachment = document.querySelector("#attachment");    const attachmentError = document.querySelector("#attachment-error");    const maxAttachmentSize = 30 * 1024 * 1024; let attachmentTooLarge = false;
+    const nameInput = document.querySelector("#name"); const description = document.querySelector("#description");    const attachment = document.querySelector("#attachment"); const attachmentList = document.createElement("ul"); attachmentList.className = "attachment-list"; attachment.after(attachmentList);    const attachmentError = document.querySelector("#attachment-error");    const maxAttachmentSize = 30 * 1024 * 1024; const maxAttachmentCount = 3; let attachmentTooLarge = false; let attachmentCountExceeded = false;
     const submitButton = document.querySelector("#submit-button");
     const waiting = document.querySelector("#waiting");
     const result = document.querySelector("#result");
@@ -329,8 +329,8 @@
     const params = new URLSearchParams(window.location.search);
     const simulateTimeout = params.get("scenario") === "timeout";
 
-    // Ta bort vårt eget felmeddelande när testpersonen ändrar texten.
-    attachment.addEventListener("change", () => { const file = attachment.files[0]; attachmentError.hidden = true; attachmentError.textContent = ""; attachmentTooLarge = false; if (file && file.size > maxAttachmentSize) { attachmentTooLarge = true; attachment.value = ""; attachmentError.textContent = "Filen är för stor. Välj en fil som är högst 30 MB."; attachmentError.hidden = false; } }); nameInput.addEventListener("input", () => { nameInput.setCustomValidity(""); }); description.addEventListener("input", () => {
+    // Visa valda bilagor och ta bort tidigare fel när användaren ändrar filer.
+    function renderAttachmentList() { attachmentList.replaceChildren(); Array.from(attachment.files).forEach((file, index) => { const item = document.createElement("li"); item.className = "attachment-item"; const name = document.createElement("span"); name.textContent = file.name; const removeButton = document.createElement("button"); removeButton.type = "button"; removeButton.className = "attachment-remove"; removeButton.textContent = "×"; removeButton.setAttribute("aria-label", `Ta bort ${file.name}`); removeButton.addEventListener("click", () => { const transfer = new DataTransfer(); Array.from(attachment.files).filter((_, fileIndex) => fileIndex !== index).forEach(selectedFile => transfer.items.add(selectedFile)); attachment.files = transfer.files; attachmentTooLarge = false; attachmentCountExceeded = false; attachmentError.hidden = true; attachmentError.textContent = ""; renderAttachmentList(); }); item.append(name, removeButton); attachmentList.append(item); }); } attachment.addEventListener("change", () => { const files = Array.from(attachment.files); attachmentError.hidden = true; attachmentError.textContent = ""; attachmentTooLarge = files.some(file => file.size > maxAttachmentSize); attachmentCountExceeded = files.length > maxAttachmentCount; if (attachmentTooLarge || attachmentCountExceeded) { attachment.value = ""; attachmentError.textContent = attachmentTooLarge ? "En eller flera filer är för stora. Välj filer som är högst 30 MB styck." : "Du kan bifoga högst 3 filer. Välj färre filer."; attachmentError.hidden = false; } renderAttachmentList(); }); nameInput.addEventListener("input", () => { nameInput.setCustomValidity(""); }); description.addEventListener("input", () => {
       description.setCustomValidity("");
     });
 
@@ -347,7 +347,7 @@
         return;
       }
 
-      if (attachmentTooLarge) { attachmentError.textContent = "Ärendet skickas inte in: filen är större än maxgränsen på 30 MB. Välj en mindre fil eller skicka utan bilaga."; attachmentError.hidden = false; attachment.focus(); return; } // Förhindra dubbelklick och visa vad som händer under väntetiden.
+      if (attachmentTooLarge || attachmentCountExceeded) { attachmentError.textContent = attachmentTooLarge ? "Ärendet skickas inte in: en eller flera filer är större än maxgränsen på 30 MB per fil. Välj mindre filer eller skicka utan bilaga." : "Ärendet skickas inte in: högst 3 filer kan bifogas. Välj färre filer eller skicka utan bilaga."; attachmentError.hidden = false; attachment.focus(); return; } // Förhindra dubbelklick och visa vad som händer under väntetiden.
       submitButton.disabled = true;
       waiting.textContent = "Registrerar ärendet …";
 
@@ -360,7 +360,7 @@
         } else {
           resultTitle.textContent = "Vi har tagit emot ditt ärende";
           resultMessage.textContent =
-            "Ditt ärende har registrerats."; resultDetails.hidden = false; resultDescription.textContent = description.value; const file = attachment.files[0]; resultAttachmentSection.hidden = !file; if (file) resultAttachmentName.textContent = file.name;
+            "Ditt ärende har registrerats. Du får svar på " + document.querySelector("#email").value + "."; resultDetails.hidden = false; document.querySelector("#result-email").textContent = document.querySelector("#email").value; resultDescription.textContent = description.value; const files = Array.from(attachment.files); resultAttachmentSection.hidden = !files.length; if (files.length) resultAttachmentName.textContent = files.map(file => file.name).join(", ");
         }
 
         // Visa rätt färg, dölj formuläret och flytta fokus till beskedet.
@@ -374,7 +374,7 @@
 
     restartButton.addEventListener("click", () => {
       // Töm text och bilaga så att nästa test börjar med ett tomt formulär.
-      form.reset(); resultDetails.hidden = true; resultDescription.textContent = ""; resultAttachmentSection.hidden = true; resultAttachmentName.textContent = ""; attachmentTooLarge = false; attachmentError.hidden = true; attachmentError.textContent = "";
+      form.reset(); renderAttachmentList(); resultDetails.hidden = true; resultDescription.textContent = ""; resultAttachmentSection.hidden = true; resultAttachmentName.textContent = ""; attachmentTooLarge = false; attachmentCountExceeded = false; attachmentError.hidden = true; attachmentError.textContent = "";
       submitButton.disabled = false;
       result.hidden = true;
       form.hidden = false;
