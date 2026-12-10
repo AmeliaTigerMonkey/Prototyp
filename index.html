@@ -30,7 +30,7 @@
     }
 
     /* Grundinställningar för hela sidan. */
-    body {
+    body {      min-height: 100vh;      display: grid;      grid-template-rows: auto 1fr auto;
       margin: 0;
       background: var(--background);
       color: var(--body);
@@ -330,7 +330,7 @@
     const simulateTimeout = params.get("scenario") === "timeout";
 
     // Visa valda bilagor och ta bort tidigare fel när användaren ändrar filer.
-    function renderAttachmentList() { attachmentList.replaceChildren(); Array.from(attachment.files).forEach((file, index) => { const item = document.createElement("li"); item.className = "attachment-item"; const name = document.createElement("span"); name.textContent = file.name; const removeButton = document.createElement("button"); removeButton.type = "button"; removeButton.className = "attachment-remove"; removeButton.textContent = "×"; removeButton.setAttribute("aria-label", `Ta bort ${file.name}`); removeButton.addEventListener("click", () => { const transfer = new DataTransfer(); Array.from(attachment.files).filter((_, fileIndex) => fileIndex !== index).forEach(selectedFile => transfer.items.add(selectedFile)); attachment.files = transfer.files; attachmentTooLarge = false; attachmentCountExceeded = false; attachmentError.hidden = true; attachmentError.textContent = ""; renderAttachmentList(); }); item.append(name, removeButton); attachmentList.append(item); }); } attachment.addEventListener("change", () => { const files = Array.from(attachment.files); attachmentError.hidden = true; attachmentError.textContent = ""; attachmentTooLarge = files.some(file => file.size > maxAttachmentSize); attachmentCountExceeded = files.length > maxAttachmentCount; if (attachmentTooLarge || attachmentCountExceeded) { attachment.value = ""; attachmentError.textContent = attachmentTooLarge ? "En eller flera filer är för stora. Välj filer som är högst 30 MB styck." : "Du kan bifoga högst 3 filer. Välj färre filer."; attachmentError.hidden = false; } renderAttachmentList(); }); nameInput.addEventListener("input", () => { nameInput.setCustomValidity(""); }); description.addEventListener("input", () => {
+    let selectedAttachments = []; function syncAttachmentInput() { const transfer = new DataTransfer(); selectedAttachments.forEach(file => transfer.items.add(file)); attachment.files = transfer.files; } function renderAttachmentList() { attachmentList.replaceChildren(); selectedAttachments.forEach((file, index) => { const item = document.createElement("li"); item.className = "attachment-item"; const name = document.createElement("span"); name.textContent = file.name; const removeButton = document.createElement("button"); removeButton.type = "button"; removeButton.className = "attachment-remove"; removeButton.textContent = "×"; removeButton.setAttribute("aria-label", `Ta bort ${file.name}`); removeButton.addEventListener("click", () => { selectedAttachments = selectedAttachments.filter((_, fileIndex) => fileIndex !== index); syncAttachmentInput(); attachmentTooLarge = false; attachmentCountExceeded = false; attachmentError.hidden = true; attachmentError.textContent = ""; renderAttachmentList(); }); item.append(name, removeButton); attachmentList.append(item); }); } attachment.addEventListener("change", () => { const addedFiles = Array.from(attachment.files); attachmentError.hidden = true; attachmentError.textContent = ""; attachmentTooLarge = addedFiles.some(file => file.size > maxAttachmentSize); attachmentCountExceeded = selectedAttachments.length + addedFiles.length > maxAttachmentCount; if (attachmentTooLarge || attachmentCountExceeded) { syncAttachmentInput(); attachmentError.textContent = attachmentTooLarge ? "En eller flera filer är för stora. Välj filer som är högst 30 MB styck." : "Du kan bifoga högst 3 filer. Välj färre filer."; attachmentError.hidden = false; renderAttachmentList(); return; } selectedAttachments = [...selectedAttachments, ...addedFiles]; syncAttachmentInput(); renderAttachmentList(); }); nameInput.addEventListener("input", () => { nameInput.setCustomValidity(""); }); description.addEventListener("input", () => {
       description.setCustomValidity("");
     });
 
@@ -374,7 +374,7 @@
 
     restartButton.addEventListener("click", () => {
       // Töm text och bilaga så att nästa test börjar med ett tomt formulär.
-      form.reset(); renderAttachmentList(); resultDetails.hidden = true; resultDescription.textContent = ""; resultAttachmentSection.hidden = true; resultAttachmentName.textContent = ""; attachmentTooLarge = false; attachmentCountExceeded = false; attachmentError.hidden = true; attachmentError.textContent = "";
+      form.reset(); selectedAttachments = []; syncAttachmentInput(); renderAttachmentList(); resultDetails.hidden = true; resultDescription.textContent = ""; resultAttachmentSection.hidden = true; resultAttachmentName.textContent = ""; attachmentTooLarge = false; attachmentCountExceeded = false; attachmentError.hidden = true; attachmentError.textContent = "";
       submitButton.disabled = false;
       result.hidden = true;
       form.hidden = false;
