@@ -192,6 +192,26 @@
       background: var(--warning-background);
     }
 
+    .timeout-support-link {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 12px 22px;
+  border-radius: 4px;
+  background: var(--navy);
+  color: var(--paper);
+  font-size: 20px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.timeout-support-link:hover {
+  background: var(--ink);
+}
+
+.notice.warning #timeout-wait-message {
+  margin-top: 20px;
+}
+
     .notice h3 { margin: 16px 0 4px; font-size: 20px; } .notice .preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; } .notice h3 { margin: 16px 0 4px; font-size: 20px; } .notice .preserve-lines { white-space: pre-wrap; overflow-wrap: anywhere; } .notice h2 {
       margin: 0 0 8px;
       font-size: 24px;
@@ -306,7 +326,7 @@
          tabindex="-1" gör att JavaScript kan flytta fokus till rubriken. -->
     <section class="notice" id="result" aria-labelledby="result-title" hidden>
       <h2 id="result-title" tabindex="-1"></h2>
-      <p id="result-message"></p><div id="result-details" hidden><h3>Ärendenummer</h3><p id="result-case-number"></p><h3>E-post</h3><p id="result-email"></p><h3>Beskrivning</h3><p class="preserve-lines" id="result-description"></p><div id="result-attachment-section" hidden><h3>Bilagor</h3><p id="result-attachment-name"></p></div><h3>Vad händer nu?</h3><p>En handläggare går igenom ditt ärende. Handläggningstiden är normalt cirka 72 timmar.</p></div>
+      <p id="result-message"></p> <p id="timeout-wait-message" hidden></p> <a id="timeout-support-link" class="timeout-support-link"    href="mailto:support@gmail.com" hidden>Kontakta support</a><div id="result-details" hidden><h3>Ärendenummer</h3><p id="result-case-number"></p><h3>E-post</h3><p id="result-email"></p><h3>Beskrivning</h3><p class="preserve-lines" id="result-description"></p><div id="result-attachment-section" hidden><h3>Bilagor</h3><p id="result-attachment-name"></p></div><h3>Vad händer nu?</h3><p>En handläggare går igenom ditt ärende. Handläggningstiden är normalt cirka 72 timmar.</p></div>
       <button class="primary" id="restart-button" type="button">
         Lämna in ett nytt ärende
       </button>
@@ -322,6 +342,8 @@
     const result = document.querySelector("#result");
     const resultTitle = document.querySelector("#result-title");
     const resultMessage = document.querySelector("#result-message"); const resultDetails = document.querySelector("#result-details"); const resultDescription = document.querySelector("#result-description"); const resultAttachmentSection = document.querySelector("#result-attachment-section"); const resultAttachmentName = document.querySelector("#result-attachment-name");
+    const timeoutWaitMessage = document.querySelector("#timeout-wait-message");
+    const timeoutSupportLink = document.querySelector("#timeout-support-link");
     const restartButton = document.querySelector("#restart-button");
 
     // Testledaren väljer timeout genom att lägga till ?scenario=timeout
@@ -354,14 +376,42 @@
       // Simulera väntan på svar från ärendeplattformen.
       window.setTimeout(() => {
         if (simulateTimeout) {
-          resultTitle.textContent = "Det gick inte att registrera ärendet";
+          resultTitle.textContent = "Vi kunde inte bekräfta att ditt ärende kom fram";
           resultMessage.textContent =
-            "Det gick inte att registrera ditt ärende. Försök igen om en stund eller kontakta support på support@gmail.com.";
+            "Ditt ärende och eventuell bilaga kan ha kommit fram. Kontakta support så hjälper vi dig att kontrollera det. Om ärendet saknas kan vi hjälpa dig att lämna in det manuellt.";
+          timeoutWaitMessage.textContent =
+            "Vänta med att skicka in samma ärende igen tills du har fått svar.";
+          
+          timeoutWaitMessage.hidden = false;
+          timeoutSupportLink.hidden = false;
+          resultDetails.hidden = true;
+          restartButton.hidden = true;
         } else {
+          timeoutWaitMessage.hidden = true;
+          timeoutSupportLink.hidden = true;
+          restartButton.hidden = false;
+          
           resultTitle.textContent = "Vi har tagit emot ditt ärende";
           resultMessage.textContent =
-            "Ditt ärende har registrerats. Du får svar på " + document.querySelector("#email").value + "."; resultDetails.hidden = false; document.querySelector("#result-case-number").textContent = "MSTDT-" + Math.floor(100000 + Math.random() * 900000); document.querySelector("#result-email").textContent = document.querySelector("#email").value; resultDescription.textContent = description.value; const files = Array.from(attachment.files); resultAttachmentSection.hidden = !files.length; if (files.length) resultAttachmentName.textContent = files.map(file => file.name).join(", ");
+            "Ditt ärende har registrerats. Du får svar på " +
+            document.querySelector("#email").value +
+            ".";
+          
+          resultDetails.hidden = false;
+          document.querySelector("#result-case-number").textContent =
+            "MSTDT-" + Math.floor(100000 + Math.random() * 900000);
+          document.querySelector("#result-email").textContent =
+            document.querySelector("#email").value;
+          resultDescription.textContent = description.value;
+          
+          const files = Array.from(attachment.files);
+          resultAttachmentSection.hidden = !files.length;
+          
+          if (files.length) {
+            resultAttachmentName.textContent = files.map(file => file.name).join(", ");
+          }
         }
+        
 
         // Visa rätt färg, dölj formuläret och flytta fokus till beskedet.
         result.classList.toggle("warning", simulateTimeout);
